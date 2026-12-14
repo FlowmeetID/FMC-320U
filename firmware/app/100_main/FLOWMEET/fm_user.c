@@ -577,8 +577,14 @@ uint8_t FM_USER_MenuNav(fmx_events_t this_event)
  *  TODO (DHS): se necesita re-escribir esta parte del sofware.
  *  El Cudalimetro queda bloqueado en esta pantalla hasta que se termina de
  *  imprimir el ticket. Esto no esta mal, pero deberia ser manejadro por el
- *  RTOS, ademas hay que evitar la posibilidad de multiples impresiones.
+ *  RTOS.
  */
+ /*
+  * La conexion y el envio ocupan el hilo del menu.
+  * Al finalizar se descartan las entradas pendientes para evitar
+  * reimpresiones por pulsaciones acumuladas.
+  * TODO: gestionar la impresion sin bloquear el hilo del menu.
+  */
             FM_DEBUG_LedError(0);
             FM_PPT_FormatTicket();
             MenuUserPrintAcmStatus(PRINT_CONNECTING);
@@ -595,6 +601,9 @@ uint8_t FM_USER_MenuNav(fmx_events_t this_event)
                 MenuUserPrintAcmStatus(PRINT_ERROR_1);
             }
             FM_MXC_PowerOff();
+
+            // Limpia entradas tanto si hubo envio como si hubo error.
+            FMX_DiscardPrintPendingInput();
             break;
         case FMX_EVENT_KEY_ENTER:
             break;

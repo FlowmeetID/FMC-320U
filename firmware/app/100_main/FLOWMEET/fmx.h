@@ -133,6 +133,15 @@ void FMX_RefreshEventTrue(void);
  */
 void FMX_Trigger_BluetoothSlave(void);
 
+/**
+ * @brief Descarta entradas pendientes tras un intento de impresion.
+ * @note Llamar desde el hilo del menu, despues del apagado Bluetooth.
+ * Descarta tambien la navegacion pendiente.
+ * @param Ninguno.
+ * @return Ninguno.
+ */
+void FMX_DiscardPrintPendingInput(void);
+
 #ifdef __cplusplus
 }
 #endif

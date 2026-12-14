@@ -65,7 +65,8 @@ static TX_THREAD bluetooth_slave_thread;
 uint8_t key_up_skip_next = FALSE;
 uint8_t key_down_skip_next = FALSE;
 uint8_t key_enter_skip_next = FALSE;
-uint8_t key_esc_skip_next = FALSE;
+// Compartida entre el hilo principal y los callbacks de teclado.
+volatile uint8_t key_esc_skip_next = FALSE;
 
 fmx_ack_t fmx_rate_status = FMX_ACK_RATE_OFF;
 
@@ -238,6 +239,40 @@ void FMX_RefreshEventTrue(void)
         event_new = FMX_EVENT_MENU_REFRESH;
         tx_queue_send(&event_queue, &event_new, TX_NO_WAIT);
     }
+}
+
+/**
+ * @brief Descarta eventos pendientes al cerrar un intento de impresion.
+ * @details Evita ejecutar las pulsaciones acumuladas mientras el menu
+ * permanece ocupado con la conexion, el envio y el apagado Bluetooth.
+ * Si ESC sigue presionado, omite su siguiente liberacion.
+ * @note Vacia toda la cola del menu, incluidos eventos de navegacion.
+ * No confirma el fin fisico de la impresion.
+ * @param Ninguno.
+ * @return Ninguno.
+ */
+void FMX_DiscardPrintPendingInput(void)
+{
+    TX_INTERRUPT_SAVE_AREA
+
+    // Protege la limpieza y el ajuste de ESC frente a sus callbacks.
+    TX_DISABLE
+
+    // Descarta toda la cola del menu, no solo eventos de impresion.
+    tx_queue_flush(&event_queue);
+
+    // Si ESC sigue apretado, su posterior liberacion
+    // pertenece a una pulsacion anterior: no debe imprimir.
+    if (HAL_GPIO_ReadPin(KEY_ESC_GPIO_Port, KEY_ESC_Pin)
+            == GPIO_PIN_SET)
+    {
+        key_esc_skip_next = TRUE;
+    }
+
+    TX_RESTORE
+
+	// Repone el refresco que pudo eliminarse al vaciar la cola.
+    FMX_RefreshEventTrue();
 }
 
 /**
