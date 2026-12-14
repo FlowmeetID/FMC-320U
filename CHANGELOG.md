@@ -2,6 +2,33 @@
 
 ### Firmware change log for the FM-320U computer
 
+## [01.01.011-B2] - 2026-12-14
+
+### Fixed
+- Evita reimpresiones causadas por pulsaciones acumuladas durante el intento de impresion.
+- Ignora la siguiente liberacion de ESC si permanece presionado al cerrar el intento.
+- Corrige FM_MXC_MODE_DISABLE para que no continue hacia FM_MXC_MODE_ENABLE.
+
+### Docs
+- Documenta la limpieza de toda la cola del menu, incluidos eventos de navegacion.
+- Registra la validacion funcional informada por el usuario y la compilacion de B2 en
+  [TR-2026-12-14_01.01.011-B2_impresion](verification/TR-2026-12-14_01.01.011-B2_impresion.md).
+
+### Chore
+- Actualiza la identificacion del firmware de 01.01.011-b1 a 01.01.011-b2.
+
+### Completed Tests
+- El usuario confirma que probo la correccion en el equipo y funciono correctamente.
+- Recompilacion completa Debug de B2: 0 errores y 1 advertencia previa en fm_flash.c
+  por la variable chip_info sin uso.
+- Comparacion del binario anterior con B2: cambia unicamente el byte de identificacion
+  de b1 a b2; la logica compilada permanece igual.
+
+### Notes
+- La validacion es acotada a esta correccion en el fork; no reemplaza una regresion completa.
+- La limpieza descarta toda la cola del menu al finalizar el intento de impresion.
+- El firmware no consulta el fin fisico de la impresion; conserva la espera existente.
+
 ## [01.01.011-B1]
 
 ### Docs
